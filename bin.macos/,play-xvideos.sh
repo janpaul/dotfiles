@@ -1,5 +1,6 @@
 #!/opt/homebrew/bin/zsh
-VIDEOS_DIR="$HOME/Documents/videos"
+VIDEOS_DIR="$HOME/Documents/xvideos"
+REJECT_DIR="$HOME/Documents/xvideos-rejected"
 MIN_TIME_SECONDS=14
 MAX_TIME_SECONDS=120
 MIN_RESOLUTION=480
@@ -40,8 +41,6 @@ fi
 
 
 if [ ! -e "$PLAYLIST" ]; then
-  touch "$PLAYLIST"
-
   printf "\n doing xxx videos"
   files=("${(@f)$(find "$VIDEOS_DIR" -maxdepth 1 -type f -iname "*.mp4")}")
   total=${#files[@]}
@@ -76,12 +75,14 @@ if [ ! -e "$PLAYLIST" ]; then
 
 #    echo "testing ${filepath} = ${duration_int}s (${width}x${height})"
     if [ "$duration_int" -ge "$MIN_TIME_SECONDS" ] && \
-        [ "$duration_int" -le "$MAX_TIME_SECONDS" ] && \
-        [ "$width" -ge "$MIN_RESOLUTION" ] && \
-        [ "$height" -ge "$MIN_RESOLUTION" ]; then
-      echo "$filepath" >> "$PLAYLIST"
+            [ "$duration_int" -le "$MAX_TIME_SECONDS" ] && \
+            [ "$width" -ge "$MIN_RESOLUTION" ] && \
+            [ "$height" -ge "$MIN_RESOLUTION" ]; then
+          echo "$filepath" >> "$PLAYLIST"
     else
-      rm -- "$filepath"
+      echo "⚠️  Rejecting ${filepath} = ${duration_int}s (${width}x${height})"
+      mkdir -p "$REJECT_DIR"
+      mv -- "$filepath" "$REJECT_DIR/"
     fi
 
     draw_progress "$count" "$total"

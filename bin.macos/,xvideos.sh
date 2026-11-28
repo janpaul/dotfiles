@@ -102,6 +102,11 @@ done
 echo "Done: $made made, $skipped skipped, $failed failed"
 
 #
+# Create m3u playlist
+#
+~/code/dotfiles/bin.macos/\,play-xvideos.sh refresh
+
+#
 # 3. Synchronize to CDN
 #
 
@@ -120,3 +125,4 @@ rsync -avz  --exclude='.DS_Store' --chmod=D755,F644 \
   $src janpaul@home.elidon.net:/home/www/cdn
 
 echo
+

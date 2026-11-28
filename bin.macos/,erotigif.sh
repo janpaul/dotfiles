@@ -47,4 +47,10 @@ rsync -avz  --exclude='.DS_Store' --chmod=D755,F644 \
 sync_dir=~/code/vercel-blob-sync
 node --env-file=$sync_dir/.env.local $sync_dir/blob-sync.ts $src --prefix=erotigif "$@"
 node --env-file=$sync_dir/.env.local $sync_dir/blob-sync.ts $thumbs --prefix=erotigif/thumbs "$@"
+
+#
+# Create m3u playlist
+#
+~/code/dotfiles/bin.macos/,play-erotigif.sh refresh
+
 echo
