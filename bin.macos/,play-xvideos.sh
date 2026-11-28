@@ -3,7 +3,7 @@
 setopt extendedglob
 
 VIDEOS_DIR="$HOME/Documents/xvideos"
-REJECT_DIR="$HOME/Documents/xvideos-rejected"
+REJECT_DIR="$HOME/.xvideos-rejected"
 MIN_TIME_SECONDS=14
 MAX_TIME_SECONDS=120
 MIN_RESOLUTION=480
