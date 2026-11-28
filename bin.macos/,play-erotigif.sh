@@ -4,8 +4,8 @@ setopt extendedglob
 zmodload zsh/mathfunc
 
 VIDEOS_DIR="$HOME/Documents/erotigif"
-PLAYLIST="$HOME/.erotigif-playlist.m3u"
-CACHE="$HOME/.erotigif-probe-cache"
+PLAYLIST="$HOME/.xxx-erotigif-playlist.m3u"
+CACHE="$HOME/.xxx-erotigif-probe-cache"
 MIN_PLAY_SECONDS=10
 ENV_FILE="${0:A:h:h}/.env"
 

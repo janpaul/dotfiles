@@ -7,9 +7,9 @@ REJECT_DIR="$HOME/.xvideos-rejected"
 MIN_TIME_SECONDS=14
 MAX_TIME_SECONDS=120
 MIN_RESOLUTION=480
-PLAYLIST="$HOME/.xvideos-playlist.m3u"
+PLAYLIST="$HOME/.xxx-xvideos-playlist.m3u"
 WHITELIST="$HOME/.xvideos-whitelist"
-CACHE="$HOME/.xvideos-probe-cache"
+CACHE="$HOME/.xxx-xvideos-probe-cache"
 ENV_FILE="${0:A:h:h}/.env"
 
 draw_progress() {
