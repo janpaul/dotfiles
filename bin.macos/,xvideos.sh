@@ -7,6 +7,11 @@ print -- ${(l:$(tput cols)::*:)${:-}}
 echo "Doing xvideos"
 
 #
+# Filter and reject (if needed) videos that are too short, too long, or too low resolution
+#
+~/code/dotfiles/bin.macos/\,play-xvideos.sh refresh
+
+#
 # 1. Rename files to their md5 hash, avoiding collisions and duplicates
 #
 
@@ -102,7 +107,7 @@ done
 echo "Done: $made made, $skipped skipped, $failed failed"
 
 #
-# Create m3u playlist
+# Create m3u playlist again, with the new truth about the videos (duration, resolution, etc.)
 #
 ~/code/dotfiles/bin.macos/\,play-xvideos.sh refresh
 

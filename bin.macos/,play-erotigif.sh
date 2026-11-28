@@ -1,25 +1,13 @@
 #!/opt/homebrew/bin/zsh
 
+setopt extendedglob
 zmodload zsh/mathfunc
-
-refresh=0
-
-for arg in "$@"; do
-  case $arg in
-    refresh) refresh=1 ;;
-    *)
-  esac
-done
 
 VIDEOS_DIR="$HOME/Documents/erotigif"
 PLAYLIST="$HOME/.erotigif-playlist.m3u"
+CACHE="$HOME/.erotigif-probe-cache"
 MIN_PLAY_SECONDS=10
 ENV_FILE="${0:A:h:h}/.env"
-
-if (( refresh )); then
-  echo "refreshing $source_name playlist..."
-  rm -f "$PLAYLIST"
-fi
 
 draw_progress() {
   local current=$1 total=$2
@@ -31,8 +19,12 @@ draw_progress() {
   printf "\r[%s%s] %3d%%\e[K" "${(l:filled::#:)}" "${(l:empty::-:)}" "$percent"
 }
 
-# Enable the following to re-build the playlist
-# rm -f "$PLAYLIST"
+refresh=0
+if [[ $1 == refresh ]]; then
+  echo "refreshing playlist..."
+  rm -f "$PLAYLIST"
+  refresh=1
+fi
 
 if [ -f "$ENV_FILE" ]; then
   set -a
@@ -41,21 +33,33 @@ if [ -f "$ENV_FILE" ]; then
   set +a
 fi
 
-
 if [ ! -e "$PLAYLIST" ]; then
-  touch "$PLAYLIST"
-  print -r -- "#EXTM3U" > "$PLAYLIST"
+  typeset -A probe_cache
+  if [ -f "$CACHE" ]; then
+    for line in ${(f)"$(<$CACHE)"}; do
+      probe_cache[${line%% *}]=${line#* }
+    done
+  fi
 
-  printf "\n doing erotigif videos"
-  files=("${(@f)$(find "$VIDEOS_DIR" -maxdepth 1 -type f -iname "*.mp4")}")
-  total=${#files[@]}
+  files=( $VIDEOS_DIR/*.(#i)mp4(N) )
+  total=${#files}
+  (( total )) || { print "no videos found in $VIDEOS_DIR"; exit 1 }
+
+  print -r -- "#EXTM3U" > "$PLAYLIST"
+  print "\n doing erotigif videos"
   count=0
 
-  for filepath in "${files[@]}"; do
+  for filepath in $files; do
     ((count++))
+    name=${filepath:t:r}
 
-    duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$filepath")
-    [ -z "$duration" ] && duration=0
+    if (( ${+probe_cache[$name]} )); then
+      duration=${probe_cache[$name]}
+    else
+      duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$filepath")
+      : ${duration:=0}
+      print -r -- "$name $duration" >> "$CACHE"
+    fi
 
     if (( duration > 0 && duration < MIN_PLAY_SECONDS )); then
       repeats=$(( int(ceil(MIN_PLAY_SECONDS / duration)) - 1 ))
@@ -63,16 +67,17 @@ if [ ! -e "$PLAYLIST" ]; then
     fi
 
     print -r -- "$filepath" >> "$PLAYLIST"
-    draw_progress "$count" "$total"
+    draw_progress $count $total
   done
+  print
 fi
 
 # only play videos when refresh is not requested, otherwise just refresh the playlist and exit
-if [ "$refresh" -eq 0 ]; then
+if (( ! refresh )); then
   # make sure the Mac does not go to sleep while playing videos
   caffeinate -d -i -w $$ &
 
-  open -a VLC --args  \
+  open -a VLC --args \
     --fullscreen \
     --random \
     --loop \
@@ -81,4 +86,4 @@ if [ "$refresh" -eq 0 ]; then
     --no-audio \
     --video-filter=adjust --contrast=1.15 --brightness=1.05 --gamma=1.1 \
     "$PLAYLIST"
-  fi
+fi
