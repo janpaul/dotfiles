@@ -22,18 +22,13 @@ if (( refresh )); then
 fi
 
 draw_progress() {
-  local current=$1
-  local total=$2
-  local width=$(( $(tput cols) - 10 ))
+  local current=$1 total=$2
+  local width=$(( ${COLUMNS:-80} - 10 ))
   local percent=$(( current * 100 / total ))
   local filled=$(( width * current / total ))
   local empty=$(( width - filled ))
 
-  printf "\r["
-  printf "%0.s#" $(seq 1 $filled) 2>/dev/null
-  printf "%0.s-" $(seq 1 $empty) 2>/dev/null
-  printf "] %3d%%" "$percent"
-  tput el
+  printf "\r[%s%s] %3d%%\e[K" "${(l:filled::#:)}" "${(l:empty::-:)}" "$percent"
 }
 
 # Enable the following to re-build the playlist
