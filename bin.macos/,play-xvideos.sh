@@ -1,36 +1,38 @@
 #!/opt/homebrew/bin/zsh
+
+setopt extendedglob
+
 VIDEOS_DIR="$HOME/Documents/xvideos"
 REJECT_DIR="$HOME/Documents/xvideos-rejected"
 MIN_TIME_SECONDS=14
 MAX_TIME_SECONDS=120
 MIN_RESOLUTION=480
-PLAYLIST="$HOME/.xxx-playlist.m3u"
+PLAYLIST="$HOME/.xvideos-playlist.m3u"
+WHITELIST="$HOME/.xvideos-whitelist"
+CACHE="$HOME/.xvideos-probe-cache"
 ENV_FILE="${0:A:h:h}/.env"
 
 draw_progress() {
-  local current=$1
-  local total=$2
-  local width=$(( $(tput cols) - 10 ))
+  local current=$1 total=$2
+  local width=$(( ${COLUMNS:-80} - 10 ))
   local percent=$(( current * 100 / total ))
   local filled=$(( width * current / total ))
   local empty=$(( width - filled ))
 
-  printf "\r["
-  printf "%0.s#" $(seq 1 $filled) 2>/dev/null
-  printf "%0.s-" $(seq 1 $empty) 2>/dev/null
-  printf "] %3d%%" "$percent"
-  tput el
+  printf "\r[%s%s] %3d%%\e[K" "${(l:filled::#:)}" "${(l:empty::-:)}" "$percent"
+}
+
+# print a message on its own line, above the progress bar
+log() {
+  printf "\r\e[K%s\n" "$1"
 }
 
 refresh=0
-if [ "$1" = "refresh" ]; then
+if [[ $1 == refresh ]]; then
   echo "refreshing playlist..."
   rm -f "$PLAYLIST"
   refresh=1
 fi
-
-# Enable the following to re-build the playlist
-# rm -f "$PLAYLIST"
 
 if [ -f "$ENV_FILE" ]; then
   set -a
@@ -39,62 +41,75 @@ if [ -f "$ENV_FILE" ]; then
   set +a
 fi
 
-
 if [ ! -e "$PLAYLIST" ]; then
-  printf "\n doing xxx videos"
-  files=("${(@f)$(find "$VIDEOS_DIR" -maxdepth 1 -type f -iname "*.mp4")}")
-  total=${#files[@]}
-  count=0
-  for filepath in "${files[@]}"; do
-    ((count++))
-    ext="${filepath##*.}"
-    ext_lower=$(echo "$ext" | tr '[:upper:]' '[:lower:]')
-    hash=$(md5sum "$filepath" | cut -c1-24)
-    newname="$VIDEOS_DIR/$hash.$ext_lower"
+  mkdir -p "$REJECT_DIR"
 
-    if [ "$filepath" = "$newname" ]; then
-      : # no action needed
-    elif [ -f "$newname" ]; then
-      rm "$filepath"
-      draw_progress "$count" "$total"
+  typeset -A whitelisted
+  if [ -f "$WHITELIST" ]; then
+    for line in ${(f)"$(<$WHITELIST)"}; do
+      [[ -z $line || $line == \#* ]] && continue
+      whitelisted[${line%% *}]=1
+    done
+  fi
+
+  typeset -A probe_cache
+  if [ -f "$CACHE" ]; then
+    for line in ${(f)"$(<$CACHE)"}; do
+      probe_cache[${line%% *}]=${line#* }
+    done
+  fi
+
+  files=( $VIDEOS_DIR/*.(#i)mp4(N) )
+  total=${#files}
+  (( total )) || { print "no videos found in $VIDEOS_DIR"; exit 1 }
+
+  print "\n doing xvideos"
+  count=0
+  for filepath in $files; do
+    ((count++))
+    name=${filepath:t:r}
+
+    if (( ${+whitelisted[$name]} )); then
+      log "📋 $name is whitelisted, skipping filtering"
+      print -r -- "$filepath" >> "$PLAYLIST"
+      draw_progress $count $total
       continue
-    else
-      mv "$filepath" "$newname"
-      filepath="$newname"
     fi
 
-    duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$filepath")
-    duration_int=${duration%.*}
-    [ -z "$duration_int" ] && duration_int=0
-
-    resolution=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$filepath")
-    width=${resolution%x*}
-    height=${resolution#*x}
-    [ -z "$width" ] && width=0
-    [ -z "$height" ] && height=0
-
-#    echo "testing ${filepath} = ${duration_int}s (${width}x${height})"
-    if [ "$duration_int" -ge "$MIN_TIME_SECONDS" ] && \
-            [ "$duration_int" -le "$MAX_TIME_SECONDS" ] && \
-            [ "$width" -ge "$MIN_RESOLUTION" ] && \
-            [ "$height" -ge "$MIN_RESOLUTION" ]; then
-          echo "$filepath" >> "$PLAYLIST"
+    if (( ${+probe_cache[$name]} )); then
+      parts=(${=probe_cache[$name]})
+      duration_int=$parts[1] width=$parts[2] height=$parts[3]
     else
-      echo "⚠️  Rejecting ${filepath} = ${duration_int}s (${width}x${height})"
-      mkdir -p "$REJECT_DIR"
+      probe=("${(@f)$(ffprobe -v error -select_streams v:0 \
+        -show_entries stream=width,height:format=duration -of csv=p=0 "$filepath")}")
+      # probe[1] = "1920,1080", probe[2] = "34.56"
+      width=${probe[1]%,*}; height=${probe[1]#*,}
+      duration_int=${probe[2]%.*}
+      : ${duration_int:=0} ${width:=0} ${height:=0}
+      print -r -- "$name $duration_int $width $height" >> "$CACHE"
+    fi
+
+    if (( duration_int >= MIN_TIME_SECONDS && duration_int <= MAX_TIME_SECONDS &&
+          width >= MIN_RESOLUTION && height >= MIN_RESOLUTION )); then
+      print -r -- "$filepath" >> "$PLAYLIST"
+    else
+      log "⚠️  Rejecting $filepath = ${duration_int}s (${width}x${height})"
       mv -- "$filepath" "$REJECT_DIR/"
     fi
 
-    draw_progress "$count" "$total"
+    draw_progress $count $total
   done
+  print
 fi
 
+[ -s "$PLAYLIST" ] || { print "no videos left after filtering"; exit 1 }
+
 # only play videos when refresh is not requested, otherwise just refresh the playlist and exit
-if [ "$refresh" -eq 0 ]; then
+if (( ! refresh )); then
   # make sure the Mac does not go to sleep while playing videos
   caffeinate -d -i -w $$ &
 
-  open -a VLC --args  \
+  open -a VLC --args \
     --fullscreen \
     --random \
     --loop \
@@ -103,4 +118,4 @@ if [ "$refresh" -eq 0 ]; then
     --no-audio \
     --video-filter=adjust:sharpen --contrast=1.15 --brightness=1.05 --gamma=1.1 --sharpen-sigma=0.3 \
     "$PLAYLIST"
-  fi
+fi
