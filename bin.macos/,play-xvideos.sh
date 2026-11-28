@@ -70,7 +70,7 @@ if [ ! -e "$PLAYLIST" ]; then
     name=${filepath:t:r}
 
     if (( ${+whitelisted[$name]} )); then
-      log "📋 $name is whitelisted, skipping filtering"
+#      log "📋 $name is whitelisted, skipping filtering"
       print -r -- "$filepath" >> "$PLAYLIST"
       draw_progress $count $total
       continue
