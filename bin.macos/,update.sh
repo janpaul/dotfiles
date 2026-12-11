@@ -2,7 +2,7 @@
 
 #
 # Update homebrew and cleanup
-brew update && brew upgrade --greedy && brew cleanup && brew autoremove
+brew update && brew upgrade --greedy && brew cleanup --prune=all && brew autoremove
 
 #
 # Refresh tldr docs
