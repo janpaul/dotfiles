@@ -1,7 +1,55 @@
-. "$HOME/.cargo/env"
+# Geen dubbele entries in PATH en fpath, de eerste wint
+typeset -U path PATH fpath FPATH
 
-export DOTFILES=${HOME}/code/dotfiles
+export LANG=en_GB.UTF-8
+export EMAIL=janpaul@elidon.net
+export EDITOR=nvim
+
+export DOTFILES=$HOME/code/dotfiles
 fpath=($DOTFILES/zsh/functions $fpath)
 autoload -Uz $DOTFILES/zsh/functions/*(N:t)
 
+#
+# Homebrew. shellenv alleen als het nog niet van een ouder-shell geërfd is.
 export HOMEBREW_NO_ASK=1
+export HOMEBREW_NO_ENV_HINTS=1
+
+if [[ -z ${HOMEBREW_PREFIX:-} ]]; then
+  for brew in /opt/workbrew/bin/brew \
+              /opt/homebrew/bin/brew \
+              /usr/local/bin/brew \
+              /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [[ -x $brew ]]; then
+      eval "$($brew shellenv)"
+      break
+    fi
+  done
+  unset brew
+
+  # Geëxporteerd, dus erft mee: maar één keer zetten
+  if [[ -n ${HOMEBREW_PREFIX:-} ]]; then
+    export LDFLAGS="-L$HOMEBREW_PREFIX/opt/libxml2/lib -L$HOMEBREW_PREFIX/opt/curl/lib ${LDFLAGS:-}"
+    export CPPFLAGS="-I$HOMEBREW_PREFIX/opt/libxml2/include -I$HOMEBREW_PREFIX/opt/curl/include ${CPPFLAGS:-}"
+  fi
+fi
+
+# fpath wordt niet geëxporteerd, dus elke shell opnieuw
+[[ -n ${HOMEBREW_PREFIX:-} ]] && fpath=($HOMEBREW_PREFIX/share/zsh-completions $fpath)
+
+# Java via IntelliJ's ingebouwde JBR
+jbr="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
+if [[ -d $jbr ]]; then
+  export JAVA_HOME=$jbr
+  path=($JAVA_HOME/bin $path)
+fi
+unset jbr
+
+#
+# C / C++ toolchains
+[[ -d $HOME/code/vcpkg ]] && export VCPKG_ROOT=$HOME/code/vcpkg
+export CCACHE_DIR=~/.ccache
+export SYSTEMD_EDITOR=nvim
+
+#
+# PATH
+source $DOTFILES/zsh/path.zsh

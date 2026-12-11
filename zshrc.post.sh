@@ -1,8 +1,17 @@
-source "${HOMEBREW_PREFIX}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
-source "${HOMEBREW_PREFIX}/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+# fzf keybindings en completion, prompt, node-versie per directory
+eval "$(fzf --zsh)"
+eval "$(starship init zsh)"
+eval "$(fnm env --use-on-cd --shell zsh)"
 
-if [[ $- == *i* ]]; then
-  eval "$(fzf --zsh)" # fzf keybindings and completion
-  eval "$(starship init zsh)" # Load the prompt through starship
-  eval "$(fnm env --use-on-cd --shell zsh)"
-fi
+# Plugins: eerst brew, anders het pad van de distro
+for p in ${HOMEBREW_PREFIX:-/nonexistent}/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+         /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh; do
+  [[ -r $p ]] && { source $p; break }
+done
+
+# Syntax highlighting als allerlaatste
+for p in ${HOMEBREW_PREFIX:-/nonexistent}/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh \
+         /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh; do
+  [[ -r $p ]] && { source $p; break }
+done
+unset p
