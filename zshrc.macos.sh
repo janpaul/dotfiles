@@ -1,16 +1,18 @@
-source "${HOME}/code/dotfiles/zshrc.common.sh"
+source $DOTFILES/zshrc.common.sh
 
 # macOS-specific overrides and additions
 alias diff="git-delta"
-alias cat="bat"
 
-PATH="${DOTFILES}/bin.macos:${HOME}/.local/bin:${PATH}"
-export PATH
+path=($DOTFILES/bin.macos $HOME/.local/bin $path)
 
-# Java on Mac
-export JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
-export PATH="${JAVA_HOME}/bin:${PATH}"
+# Java via IntelliJ's ingebouwde JBR
+jbr="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
+if [[ -d $jbr ]]; then
+  export JAVA_HOME=$jbr
+  path=($JAVA_HOME/bin $path)
+fi
+unset jbr
 
-[[ -d "$HOME/code/vcpkg" ]] && export VCPKG_ROOT="$HOME/code/vcpkg"
+[[ -d $HOME/code/vcpkg ]] && export VCPKG_ROOT=$HOME/code/vcpkg
 
-source "${DOTFILES}/zshrc.post.sh"
+source $DOTFILES/zshrc.post.sh

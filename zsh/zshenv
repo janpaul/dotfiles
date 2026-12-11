@@ -1,7 +1,7 @@
 . "$HOME/.cargo/env"
 
-export dotfiles=${HOME}/code/dotfiles
-fpath=($dotfiles/zsh/functions $fpath)
-autoload -Uz $dotfiles/zsh/functions/*(N:t)
+export DOTFILES=${HOME}/code/dotfiles
+fpath=($DOTFILES/zsh/functions $fpath)
+autoload -Uz $DOTFILES/zsh/functions/*(N:t)
 
 export HOMEBREW_NO_ASK=1
