@@ -1,7 +1,7 @@
 # fzf keybindings en completion, prompt, node-versie per directory
-eval "$(fzf --zsh)"
-eval "$(starship init zsh)"
-eval "$(fnm env --use-on-cd --shell zsh)"
+(( $+commands[fzf] ))      && eval "$(fzf --zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+(( $+commands[fnm] ))      && eval "$(fnm env --use-on-cd --shell zsh)"
 
 # Plugins: eerst brew, anders het pad van de distro
 for p in ${HOMEBREW_PREFIX:-/nonexistent}/share/zsh-autosuggestions/zsh-autosuggestions.zsh \

@@ -33,8 +33,9 @@ if [[ -z ${HOMEBREW_PREFIX:-} ]]; then
   fi
 fi
 
-# fpath wordt niet geëxporteerd, dus elke shell opnieuw
-[[ -n ${HOMEBREW_PREFIX:-} ]] && fpath=($HOMEBREW_PREFIX/share/zsh-completions $fpath)
+# fpath wordt niet geëxporteerd, dus elke shell opnieuw (ook site-functions:
+# brew shellenv zet die alleen in de shell waar het draait)
+[[ -n ${HOMEBREW_PREFIX:-} ]] && fpath=($HOMEBREW_PREFIX/share/zsh-completions $HOMEBREW_PREFIX/share/zsh/site-functions $fpath)
 
 # Java via IntelliJ's ingebouwde JBR
 jbr="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"

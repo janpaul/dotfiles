@@ -15,10 +15,6 @@ HISTFILE=~/.zsh_history HISTSIZE=50000 SAVEHIST=50000
 setopt share_history hist_ignore_all_dups hist_ignore_space extended_history
 
 #
-# Completely block all autocorrect
-unsetopt correct_all correct
-
-#
 # Neovim
 alias vi="nvim"
 alias vim="nvim"
@@ -38,8 +34,8 @@ compinit -C
 
 #
 # Interactive tools
-eval "$(zoxide init zsh)"
-eval "$(pay-respects zsh --alias)"
+(( $+commands[zoxide] ))       && eval "$(zoxide init zsh)"
+(( $+commands[pay-respects] )) && eval "$(pay-respects zsh --alias)"
 
 # Local overrides
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local

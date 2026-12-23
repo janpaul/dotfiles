@@ -65,8 +65,9 @@ Log out and back in to apply them all.
 
 ### Install Homebrew:
 
-Skip this if `brew` is already there. Otherwise, follow the instructions on [brew.sh](https://brew.sh/), including the
-"Next steps" the installer prints at the end.
+Skip this if `brew` is already there. Otherwise, follow the instructions on [brew.sh](https://brew.sh/). Skip the
+"Next steps" the installer prints at the end: `~/.zshenv` already loads Homebrew, so don't add `brew shellenv` to
+`~/.zprofile`.
 
 ### Install all homebrew packages:
 
@@ -82,12 +83,19 @@ On macOS, also install the apps and fonts from [Brewfile.macos](Brewfile.macos):
 brew bundle --file="$DOTFILES/Brewfile.macos"
 ```
 
+### Use Homebrew's zsh as login shell (macOS only):
+
+```sh
+grep -qx "$HOMEBREW_PREFIX/bin/zsh" /etc/shells || echo "$HOMEBREW_PREFIX/bin/zsh" | sudo tee -a /etc/shells
+chsh -s "$HOMEBREW_PREFIX/bin/zsh"
+```
+
 ### Install Rust:
 
 Skip the first two lines if `rustup` is already there.
 
 ```sh
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
 source ~/.cargo/env
 cargo install pay-respects cargo-update
 ```
