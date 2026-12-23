@@ -38,6 +38,7 @@ cask "scummvm-app"
 
 # Development
 cask "copilot-cli"
+cask "claude-code"
 
 # Homebrew
 cask "homebrew-app"
