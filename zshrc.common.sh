@@ -7,7 +7,6 @@ alias la='lsd -a'
 alias lla='lsd -la'
 alias lt='lsd --tree'
 alias du="dust"
-alias cat="bat"
 alias diff="delta"
 
 #
