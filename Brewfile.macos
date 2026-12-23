@@ -5,6 +5,8 @@ brew "mas"
 
 # Tools
 brew "cliclick"
+brew "osmium"
+brew "osmium-tool"
 
 #
 # Casks
