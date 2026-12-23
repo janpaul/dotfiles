@@ -1,7 +1,7 @@
 #!/bin/zsh
 
-SCRIPT_DIR=${0:A:h}
-cd "$SCRIPT_DIR" || exit 1
+DOTFILES=${0:A:h}
+cd "$DOTFILES" || exit 1
 
 if [ "$(id -u)" -eq 0 ]; then
     echo "don't run this script as root or under sudo. It can and will mess up your homedir."
@@ -19,38 +19,38 @@ link() {
 
 #
 # common ignore file, very useful for ag
-link "${SCRIPT_DIR}/ignore" ~/.ignore
+link "${DOTFILES}/ignore" ~/.ignore
 
 #
 # git
-link "${SCRIPT_DIR}/gitconfig" ~/.gitconfig
-link "${SCRIPT_DIR}/gitignore" ~/.gitignore
+link "${DOTFILES}/gitconfig" ~/.gitconfig
+link "${DOTFILES}/gitignore" ~/.gitignore
 [[ ! -f ~/.gitconfig.local ]] && echo "#" > ~/.gitconfig.local
 
 #
 # zsh
 if [[ "$(uname)" == "Darwin" ]]; then
-    link "${SCRIPT_DIR}/zshrc.macos.sh" ~/.zshrc
+    link "${DOTFILES}/zshrc.macos.sh" ~/.zshrc
 else
-    link "${SCRIPT_DIR}/zshrc.linux.sh" ~/.zshrc
+    link "${DOTFILES}/zshrc.linux.sh" ~/.zshrc
 fi
-link "${SCRIPT_DIR}/zsh/zshenv" ~/.zshenv
+link "${DOTFILES}/zsh/zshenv" ~/.zshenv
 
 #
 # npmrc
-link "${SCRIPT_DIR}/npmrc" ~/.npmrc
+link "${DOTFILES}/npmrc" ~/.npmrc
 
 #
 # nvim
-link "${SCRIPT_DIR}/nvim" ~/.config/nvim
+link "${DOTFILES}/nvim" ~/.config/nvim
 
 #
 # haskell
-link "${SCRIPT_DIR}/ghci" ~/.ghci
+link "${DOTFILES}/ghci" ~/.ghci
 
 #
 # Starship
-link "${SCRIPT_DIR}/starship.toml" ~/.config/starship.toml
+link "${DOTFILES}/starship.toml" ~/.config/starship.toml
 
 #
 # Sets some macOs defaults, to make sure they are matching my requirements
