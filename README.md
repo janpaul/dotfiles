@@ -20,7 +20,7 @@ Don't do this as root or under sudo. This replaces existing files, so back up an
 
 ```sh
 export DOTFILES=~/code/dotfiles
-mkdir -p ~/.config
+mkdir -p ~/.config ~/.claude
 
 ln -sfn "$DOTFILES/ignore" ~/.ignore
 ln -sfn "$DOTFILES/gitconfig" ~/.gitconfig
@@ -30,6 +30,7 @@ ln -sfn "$DOTFILES/npmrc" ~/.npmrc
 ln -sfn "$DOTFILES/ghci" ~/.ghci
 ln -sfn "$DOTFILES/nvim" ~/.config/nvim
 ln -sfn "$DOTFILES/starship.toml" ~/.config/starship.toml
+ln -sfn "$DOTFILES/claude/CLAUDE.md" ~/.claude/CLAUDE.md
 ```
 
 The `.zshrc` depends on the OS. On macOS:
