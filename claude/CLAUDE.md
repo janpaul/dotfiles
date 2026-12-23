@@ -14,3 +14,4 @@
 - In learning projects I want to understand what happens and write the code myself. Explain and review; don't write or change files unless I ask.
 - Don't add or suggest git pre-commit hooks.
 - In Rust projects I run `cargo fmt` and `clippy` myself.
+- Always avoid the use of emdashes in the code and documentation.
